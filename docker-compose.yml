@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: debt-collection-bot
+  namespace: ai-services
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: debt-collection-bot
+  template:
+    metadata:
+      labels:
+        app: debt-collection-bot
+    spec:
+      imagePullSecrets:
+        - name: ccr-credentials
+      containers:
+        - name: debt-collection-bot
+          image: registry.us-southcentral1-a.ccr.crusoecloudcompute.com/ai-services.100afa55/debt-collection-bot:latest
+          ports:
+            - containerPort: 8100
+          envFrom:
+            - secretRef:
+                name: nvidia-api-secret   # provides NVIDIA_API_KEY
+          env:
+            # LLM — NVIDIA cloud API (same as before)
+            - name: NVIDIA_LLM_URL
+              value: "https://integrate.api.nvidia.com/v1"
+            - name: NVIDIA_LLM_MODEL
+              value: "meta/llama-3.1-8b-instruct"
+
+            # ASR — points to your existing riva-service in the same namespace
+            - name: ASR_SERVER_URL
+              value: "riva-service:50051"
+            - name: ASR_LANGUAGE
+              value: "en-US"
+            - name: ASR_MODEL_NAME
+              value: "parakeet-1.1b-en-US-asr-streaming-silero-vad-sortformer"
+
+            # TTS — points to your existing magpietts service in the same namespace
+            - name: TTS_SERVER_URL
+              value: "magpietts-nim-llm:50051"
+            - name: TTS_VOICE_ID
+              value: "Magpie-Multilingual.EN-US.Aria"
+            - name: TTS_MODEL_NAME
+              value: "magpie_tts_ensemble-Magpie-Multilingual"
+            - name: TTS_LANGUAGE
+              value: "en-US"
+
+            # Twilio / public endpoint
+            - name: PUBLIC_BASE_URL
+              value: "https://explained-rescue-tracks-mpegs.trycloudflare.com"
+
+            # Bot config
+            - name: VAD_PROFILE
+              value: "ASR"
+            - name: ENABLE_SPECULATIVE_SPEECH
+              value: "true"
+            - name: CHAT_HISTORY_LIMIT
+              value: "20"
+            - name: STATIC_DIR
+              value: "./static"
+          resources:
+            requests:
+              memory: "2Gi"
+              cpu: "1000m"
+            limits:
+              memory: "4Gi"
+              cpu: "2000m"
+          volumeMounts:
+            - name: chroma-db
+              mountPath: /app/chroma_db
+      volumes:
+        - name: chroma-db
+          persistentVolumeClaim:
+            claimName: chroma-db-pvc
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: chroma-db-pvc
+  namespace: ai-services
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: debt-collection-bot
+  namespace: ai-services
+spec:
+  selector:
+    app: debt-collection-bot
+  ports:
+    - name: http
+      port: 8100
+      targetPort: 8100
+      nodePort: 30100
+  type: NodePort

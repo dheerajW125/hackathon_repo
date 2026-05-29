@@ -1,0 +1,10 @@
+.venv
+__pycache__
+*.pyc
+.git
+.env
+.env.*
+uv.lock
+vector_db/chroma_db/
+log_metrics/metrics.json
+log_metrics/*.csv

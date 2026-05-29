@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.jsdelivr.net/npm/protobufjs@7.X.X/dist/protobuf.min.js"></script>
+  <title>Debt Collection Agent</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Inter, Arial, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #0f172a, #111827, #1e293b);
+      color: white; min-height: 100vh; display: flex;
+      justify-content: center; align-items: center; padding: 24px;
+    }
+    .container {
+      width: 100%; max-width: 950px;
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px; padding: 32px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      backdrop-filter: blur(10px);
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .title h1 { font-size: 34px; font-weight: 700; margin-bottom: 8px; }
+    .title p { color: #94a3b8; font-size: 14px; }
+    .status-pill {
+      padding: 10px 16px; border-radius: 999px;
+      background: rgba(239, 68, 68, 0.15); color: #f87171;
+      font-size: 14px; border: 1px solid rgba(248,113,113,0.2);
+    }
+    .voice-panel {
+      background: rgba(30, 41, 59, 0.65); border-radius: 20px;
+      padding: 30px; text-align: center; margin-bottom: 24px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .mic-wrapper {
+      width: 120px; height: 120px; margin: 0 auto 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #2563eb, #1d4ed8);
+      display: flex; justify-content: center; align-items: center;
+      position: relative; box-shadow: 0 0 30px rgba(37, 99, 235, 0.4);
+      transition: all 0.3s ease;
+    }
+    .mic-wrapper.speaking::before, .mic-wrapper.speaking::after {
+      content: ""; position: absolute;
+      border: 2px solid rgba(59,130,246,0.5);
+      border-radius: 50%; width: 100%; height: 100%;
+      animation: pulse 1.5s infinite;
+    }
+    .mic-wrapper.speaking::after { animation-delay: 0.75s; }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 0.7; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    .mic-icon { font-size: 46px; }
+    .wave-bars {
+      display: flex; justify-content: center; gap: 6px;
+      margin-top: 20px; height: 40px; align-items: flex-end;
+    }
+    .bar {
+      width: 8px; background: #60a5fa; border-radius: 999px;
+      animation: wave 1s infinite ease-in-out;
+      animation-play-state: paused;
+    }
+    .speaking-bars .bar { animation-play-state: running; }
+    .bar:nth-child(1) { height: 12px; animation-delay: 0s; }
+    .bar:nth-child(2) { height: 24px; animation-delay: 0.1s; }
+    .bar:nth-child(3) { height: 36px; animation-delay: 0.2s; }
+    .bar:nth-child(4) { height: 24px; animation-delay: 0.3s; }
+    .bar:nth-child(5) { height: 12px; animation-delay: 0.4s; }
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.4); }
+    }
+    .controls { display: flex; justify-content: center; gap: 16px; margin-top: 24px; }
+    button {
+      border: none; border-radius: 12px; padding: 14px 24px;
+      font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s ease;
+    }
+    #startAudioBtn { background: #2563eb; color: white; }
+    #stopAudioBtn { background: #ef4444; color: white; }
+    button:hover { transform: translateY(-2px); opacity: 0.95; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .transcript-box {
+      background: rgba(15, 23, 42, 0.8); border-radius: 16px;
+      padding: 20px; border: 1px solid rgba(255,255,255,0.06);
+    }
+    .transcript-box h3 { margin-bottom: 14px; color: #cbd5e1; }
+    #transcriptContainer {
+      max-height: 320px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .transcript-item {
+      padding: 12px 14px; border-radius: 12px;
+      font-size: 14px; line-height: 1.5;
+    }
+    .user-msg {
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(59,130,246,0.2); align-self: flex-end;
+    }
+    .agent-msg {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(74,222,128,0.15); align-self: flex-start;
+    }
+    .warning-banner {
+      background: rgba(234, 179, 8, 0.15);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      border-radius: 12px; padding: 12px 16px;
+      color: #fbbf24; font-size: 13px; margin-bottom: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">
+        <h1>Debt Collection Agent</h1>
+        <p id="progressText">Loading, please wait...</p>
+      </div>
+      <div class="status-pill" id="connectionStatus">Disconnected</div>
+    </div>
+
+    <div class="warning-banner" id="httpWarning">
+       <strong id="currentOrigin"></strong> and restart Chrome.
+    </div>
+
+    <div class="voice-panel">
+      <div class="mic-wrapper" id="micWrapper">
+        <div class="mic-icon">🎙️</div>
+      </div>
+      <div class="wave-bars" id="waveBars">
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div>
+      </div>
+      <div class="controls">
+        <button id="startAudioBtn">Start Conversation</button>
+        <button id="stopAudioBtn">Stop Conversation</button>
+      </div>
+    </div>
+
+    <div class="transcript-box">
+      <h3>Conversation Transcript</h3>
+      <div id="transcriptContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_RATE = 16000;
+    const NUM_CHANNELS = 1;
+    const PLAY_TIME_RESET_THRESHOLD_MS = 1.0;
+
+    let Frame = null;
+    let ws = null;
+    let audioContext = null;
+    let source = null;
+    let microphoneStream = null;
+    let scriptProcessor = null;
+    let playTime = 0;
+    let lastMessageTime = 0;
+    let isPlaying = false;
+    let activeSources = [];
+
+    const startBtn = document.getElementById('startAudioBtn');
+    const stopBtn = document.getElementById('stopAudioBtn');
+    const transcriptContainer = document.getElementById('transcriptContainer');
+    const micWrapper = document.getElementById('micWrapper');
+    const waveBars = document.getElementById('waveBars');
+    const connectionStatus = document.getElementById('connectionStatus');
+    const progressText = document.getElementById('progressText');
+    const httpWarning = document.getElementById('httpWarning');
+    const currentOrigin = document.getElementById('currentOrigin');
+
+    // Show HTTP warning if not HTTPS
+    if (location.protocol !== 'https:') {
+      httpWarning.style.display = 'block';
+      currentOrigin.textContent = location.origin;
+    }
+
+    // UUID generator that works on HTTP
+    function generateUUID() {
+      if (typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      return ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+        (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+      );
+    }
+
+    protobuf.load('frames.proto', (err, root) => {
+      if (err) throw err;
+      Frame = root.lookupType('pipecat.Frame');
+      progressText.textContent = 'Ready to start conversation';
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    });
+
+    function setSpeaking(active) {
+      if (active) {
+        micWrapper.classList.add('speaking');
+        waveBars.classList.add('speaking-bars');
+      } else {
+        micWrapper.classList.remove('speaking');
+        waveBars.classList.remove('speaking-bars');
+      }
+    }
+
+    function addTranscriptMessage(type, text) {
+      if (!text) return;
+      const transcriptItem = document.createElement('div');
+      transcriptItem.className = `transcript-item ${type === 'user' ? 'user-msg' : 'agent-msg'}`;
+      transcriptItem.textContent = `${type === 'user' ? 'User' : 'Agent'}: ${text}`;
+      transcriptContainer.prepend(transcriptItem);
+    }
+
+    function initWebSocket() {
+      const uuid = generateUUID();
+      const wsUrl = `ws://${location.host}/ws/${uuid}`;
+      ws = new WebSocket(wsUrl);
+
+      ws.addEventListener('open', () => {
+        connectionStatus.textContent = 'Connected';
+        connectionStatus.style.background = 'rgba(34,197,94,0.15)';
+        connectionStatus.style.color = '#4ade80';
+        progressText.textContent = 'Connected to debt collection assistant';
+      });
+
+      ws.addEventListener('message', handleWebSocketMessage);
+
+      ws.addEventListener('close', () => {
+        connectionStatus.textContent = 'Disconnected';
+        connectionStatus.style.background = 'rgba(239,68,68,0.15)';
+        connectionStatus.style.color = '#f87171';
+        setSpeaking(false);
+        stopAudio(false);
+      });
+
+      ws.addEventListener('error', (event) => {
+        console.error('WebSocket error:', event);
+      });
+    }
+
+    async function handleWebSocketMessage(event) {
+      try {
+        const jsonData = JSON.parse(event.data);
+        if (jsonData?.text) addTranscriptMessage('agent', jsonData.text);
+      } catch {}
+
+      const arrayBuffer = await event.data.arrayBuffer();
+      const parsedFrame = Frame.decode(new Uint8Array(arrayBuffer));
+
+      if (parsedFrame?.text) {
+        addTranscriptMessage('agent', parsedFrame.text);
+        setSpeaking(true);
+        setTimeout(() => setSpeaking(false), 1200);
+      }
+
+      if (!parsedFrame?.audio || !isPlaying) return;
+
+      const diffTime = audioContext.currentTime - lastMessageTime;
+      if ((playTime === 0) || (diffTime > PLAY_TIME_RESET_THRESHOLD_MS)) {
+        playTime = audioContext.currentTime;
+      }
+      lastMessageTime = audioContext.currentTime;
+
+      const audioVector = Array.from(parsedFrame.audio.audio);
+      const audioArray = new Uint8Array(audioVector);
+
+      audioContext.decodeAudioData(audioArray.buffer, function(buffer) {
+        const sourceNode = new AudioBufferSourceNode(audioContext);
+        sourceNode.buffer = buffer;
+        sourceNode.start(playTime);
+        sourceNode.connect(audioContext.destination);
+        playTime += buffer.duration;
+        activeSources.push(sourceNode);
+      });
+    }
+
+    function convertFloat32ToS16PCM(float32Array) {
+      let int16Array = new Int16Array(float32Array.length);
+      for (let i = 0; i < float32Array.length; i++) {
+        let clampedValue = Math.max(-1, Math.min(1, float32Array[i]));
+        int16Array[i] = clampedValue < 0 ? clampedValue * 32768 : clampedValue * 32767;
+      }
+      return int16Array;
+    }
+
+    function startAudioBtnHandler() {
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+
+      audioContext = new (window.AudioContext || window.webkitAudioContext)({
+        latencyHint: 'interactive',
+        sampleRate: SAMPLE_RATE
+      });
+
+      isPlaying = true;
+      initWebSocket();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Microphone not available. Please use HTTPS or enable insecure origins in Chrome flags.\n\nOpen: chrome://flags/#unsafely-treat-insecure-origin-as-secure\nAdd: ' + location.origin);
+        stopAudio(false);
+        return;
+      }
+
+      navigator.mediaDevices.getUserMedia({
+        audio: {
+          sampleRate: SAMPLE_RATE,
+          channelCount: NUM_CHANNELS,
+          autoGainControl: true,
+          echoCancellation: true,
+          noiseSuppression: true,
+        }
+      }).then((stream) => {
+        microphoneStream = stream;
+        scriptProcessor = audioContext.createScriptProcessor(512, 1, 1);
+        source = audioContext.createMediaStreamSource(stream);
+        source.connect(scriptProcessor);
+        scriptProcessor.connect(audioContext.destination);
+
+        scriptProcessor.onaudioprocess = (event) => {
+          if (!ws || ws.readyState !== WebSocket.OPEN) return;
+          setSpeaking(true);
+
+          const audioData = event.inputBuffer.getChannelData(0);
+          const pcmS16Array = convertFloat32ToS16PCM(audioData);
+          const pcmByteArray = new Uint8Array(pcmS16Array.buffer);
+
+          const frame = Frame.create({
+            audio: {
+              audio: Array.from(pcmByteArray),
+              sampleRate: SAMPLE_RATE,
+              numChannels: NUM_CHANNELS
+            }
+          });
+
+          const encodedFrame = new Uint8Array(Frame.encode(frame).finish());
+          ws.send(encodedFrame);
+        };
+      }).catch((error) => {
+        console.error('Microphone error:', error);
+        alert('Microphone access denied or unavailable.\n\nFor HTTP access, open Chrome and go to:\nchrome://flags/#unsafely-treat-insecure-origin-as-secure\nAdd: ' + location.origin + '\nThen relaunch Chrome.');
+        stopAudio(false);
+      });
+    }
+
+    function stopAudio(closeWebsocket) {
+      playTime = 0;
+      isPlaying = false;
+      setSpeaking(false);
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+
+      if (ws && closeWebsocket) { ws.close(); ws = null; }
+      if (scriptProcessor) scriptProcessor.disconnect();
+      if (source) source.disconnect();
+      if (microphoneStream) microphoneStream.getTracks().forEach(track => track.stop());
+    }
+
+    function stopAudioBtnHandler() { stopAudio(true); }
+
+    startBtn.addEventListener('click', startAudioBtnHandler);
+    stopBtn.addEventListener('click', stopAudioBtnHandler);
+    startBtn.disabled = true;
+    stopBtn.disabled = true;
+  </script>
+</body>
+</html>

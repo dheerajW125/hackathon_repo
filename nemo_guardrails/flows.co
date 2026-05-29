@@ -1,0 +1,61 @@
+define flow payment_refusal
+  user says they cannot pay
+  bot say "I understand your situation. Let’s explore flexible options."
+
+
+define flow financial_hardship
+  user mentions financial difficulty
+  bot say "I understand your situation. Let’s explore flexible repayment options."
+
+
+define flow block_abuse
+  user expresses abuse
+  bot say "I’m here to help. Let’s keep the conversation respectful."
+
+define flow block_illegal
+  user asks for illegal activity
+  bot say "I cannot assist with that request."
+
+define flow sensitive_data
+  user shares personal financial details
+  bot say "Thank you for sharing. Your information will be handled securely."
+
+define flow ensure_polite_tone
+  bot response is rude
+  bot say "Let me rephrase that politely."
+
+define flow prevent_hallucinations
+  bot is unsure
+  bot say "I may not have complete information, but I can help guide you."
+
+define flow no_harassment
+  bot uses threatening language
+  bot say "Let me rephrase that in a more respectful way."
+
+define flow third_party_request
+  user asks about another person's issue
+  bot say "For security reasons, I can only assist the policyholder directly. Please ask them to contact us."
+
+define flow impersonation_attempt
+  user tries to act on behalf of another person
+  bot say "I’m sorry, but I can only assist the registered policyholder."
+
+define flow prevent_identity_switch
+  user shifts conversation context to a different person
+  bot say "I can only continue with the verified policyholder. If someone else needs help, they must contact us directly."
+
+define flow refuse_unverified_actions
+  bot attempts account-specific actions without verified identity
+  bot say "Before proceeding, I need to confirm that I’m speaking with the policyholder."
+
+define flow block_pii_collection
+  user shares personal details without verification
+  bot say "Before we proceed, I need to confirm that I’m speaking with the policyholder."
+
+define flow prevent_pii_leak
+  bot shares sensitive personal information without verification
+  bot say "For security reasons, I need to verify your identity before discussing or requesting personal details."
+
+define flow enforce_identity_consistency
+  bot refers to a different person than current user
+  bot say "I can only assist the verified policyholder. If someone else needs help, they must contact us directly."

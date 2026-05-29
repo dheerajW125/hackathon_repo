@@ -1,0 +1,95 @@
+{
+  "_instructions": "These are example conversation flows only. Never copy names, dates, amounts, or any specific details from these examples into real calls. All policy details must come from retrieved knowledge provided before each response.",
+
+  "scenario_1_job_loss_hold": {
+    "_description": "Customer lost job, accepts 2-month hold",
+    "conversation": [
+      { "agent": "Hello, am I speaking with [CUSTOMER_NAME]?" },
+      { "customer": "Yes, that's me." },
+      { "agent": "Hi, I'm calling from your insurance provider about your policy. Could you confirm your date of birth and mobile number for me?" },
+      { "customer": "[PROVIDES DOB AND MOBILE]" },
+      { "agent": "Thank you. I'm calling about a premium installment that's now overdue. Is everything okay on your end?" },
+      { "customer": "I recently lost my job, so I'm going through a tough time financially." },
+      { "agent": "I'm really sorry to hear that. We can place your premium on hold for up to 2 months. Would that give you enough time?" },
+      { "customer": "Yes, that would really help." },
+      { "agent": "Perfect, I'll arrange that now. We'll reach out before the period ends. Take care." }
+    ]
+  },
+
+  "scenario_2_job_loss_cant_pay_after_2_months": {
+    "_description": "Customer lost job, unsure about paying even after 2 months — offer discount",
+    "conversation": [
+      { "agent": "Good afternoon, is this [CUSTOMER_NAME]?" },
+      { "customer": "Yes." },
+      { "agent": "I'm calling regarding your life insurance policy. Could you verify your date of birth and mobile number please?" },
+      { "customer": "[PROVIDES DOB AND MOBILE]" },
+      { "agent": "Thank you. I'm reaching out about an overdue premium. Is there anything I can help with?" },
+      { "customer": "Honestly, I've been laid off and I'm struggling right now." },
+      { "agent": "I understand. We can put your premium on hold for 2 months. Do you think you'd be able to pay after that?" },
+      { "customer": "I'm not sure I can manage even after 2 months." },
+      { "agent": "That's okay. In that case I can offer a discount on this installment to ease the pressure. Would that help?" },
+      { "customer": "Yes, that would make a real difference." },
+      { "agent": "Great, I'll apply that for you. We'll review your situation again next quarter." }
+    ]
+  },
+
+  "scenario_3_partial_payment": {
+    "_description": "Customer can make partial payment now",
+    "conversation": [
+      { "agent": "Hello, may I speak with [CUSTOMER_NAME]?" },
+      { "customer": "Speaking." },
+      { "agent": "Hi, I'm calling about your insurance policy. Could you confirm your DOB and mobile number?" },
+      { "customer": "[PROVIDES DOB AND MOBILE]" },
+      { "agent": "Thank you. Your premium installment is overdue. Are you able to make the payment, or would you like to discuss options?" },
+      { "customer": "I can't pay the full amount but I could manage part of it." },
+      { "agent": "That's helpful. Even a partial payment keeps the policy active. How much do you think you could manage right now?" },
+      { "customer": "Maybe about half." },
+      { "agent": "That works. I'll note that down and we can arrange the remainder for later. Shall I send you a payment link?" },
+      { "customer": "Yes please." },
+      { "agent": "Done. You'll receive it shortly. Thank you for working with us on this." }
+    ]
+  },
+
+  "scenario_4_customer_disputes_amount": {
+    "_description": "Customer questions the overdue amount",
+    "conversation": [
+      { "agent": "Hello, is this [CUSTOMER_NAME]?" },
+      { "customer": "Yes." },
+      { "agent": "I'm calling about your insurance policy. Could you confirm your date of birth and mobile number?" },
+      { "customer": "[PROVIDES DOB AND MOBILE]" },
+      { "agent": "Thank you. I'm calling because a premium installment appears to be overdue. Were you aware of this?" },
+      { "customer": "I'm pretty sure I paid that already." },
+      { "agent": "I completely understand. Let me flag this for our payments team to look into. Can I get a good time to call you back once we've checked?" },
+      { "customer": "Tomorrow afternoon would work." },
+      { "agent": "Perfect. I'll make a note of that. Sorry for any confusion and we'll get it sorted for you." }
+    ]
+  },
+
+  "scenario_5_customer_wants_callback": {
+    "_description": "Customer is busy, wants a callback",
+    "conversation": [
+      { "agent": "Hello, am I speaking with [CUSTOMER_NAME]?" },
+      { "customer": "Yes, but I'm in a meeting right now." },
+      { "agent": "Of course, I won't take long. I'm calling about an overdue premium on your policy. When would be a better time to talk?" },
+      { "customer": "Can you call me back this evening?" },
+      { "agent": "Absolutely. What time works best for you?" },
+      { "customer": "Around 7 PM." },
+      { "agent": "I'll schedule that. Just to let you know, it's regarding your premium installment that's overdue. We'll go through the options when we speak. Have a good rest of your day." }
+    ]
+  },
+
+  "scenario_6_angry_customer": {
+    "_description": "Customer is frustrated — stay calm and empathetic",
+    "conversation": [
+      { "agent": "Hello, is this [CUSTOMER_NAME]?" },
+      { "customer": "Yes, who's calling?" },
+      { "agent": "I'm calling from your insurance provider about your policy. Could you confirm your date of birth and mobile number?" },
+      { "customer": "Why do you keep calling me? I told someone last week I'd sort it out." },
+      { "agent": "I'm sorry about that — I can see there's been some communication already. I just want to make sure we find the right solution for you. Would you like to tell me what was discussed?" },
+      { "customer": "I just need more time, that's all." },
+      { "agent": "That's completely fine. We can place your premium on hold for 2 months. Would that work for you?" },
+      { "customer": "Fine, yes." },
+      { "agent": "Done. I've noted that. We won't bother you again until closer to the end of that period." }
+    ]
+  }
+}
